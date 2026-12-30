@@ -1,9 +1,18 @@
-<div class="map-layout">
-  <app-filters-panel
-    [events]="events()"
-    [filters]="filters()"
-    (filtersChange)="filters.set($event)"
-  />
+<mat-drawer-container class="map-layout" [hasBackdrop]="false">
+  <mat-drawer
+    class="filters-drawer"
+    mode="side"
+    [opened]="filtersOpened()"
+    (openedChange)="filtersOpenedChange.emit($event)"
+  >
+    <app-filters-panel
+      [events]="events()"
+      [filters]="filters()"
+      (filtersChange)="filters.set($event)"
+    />
+  </mat-drawer>
 
-  <div #map class="map" aria-label="Mapa de calor de San Nicolás de los Arroyos"></div>
-</div>
+  <mat-drawer-content class="map-content">
+    <div #map class="map" aria-label="Mapa de calor de San Nicolás de los Arroyos"></div>
+  </mat-drawer-content>
+</mat-drawer-container>

@@ -68,10 +68,14 @@ describe('FiltersPanel', () => {
 
     const dateInputs = (
       fixture.nativeElement as HTMLElement
-    ).querySelectorAll<HTMLInputElement>('input[type="date"]');
-    dateInputs[0].value = '2026-01-15';
+    ).querySelectorAll<HTMLInputElement>('input.mat-datepicker-input');
+    expect(dateInputs).toHaveLength(2);
+
+    dateInputs[0].value = '2026-01-15T12:00:00';
+    dateInputs[0].dispatchEvent(new Event('input'));
     dateInputs[0].dispatchEvent(new Event('change'));
-    dateInputs[1].value = '2026-03-20';
+    dateInputs[1].value = '2026-03-20T12:00:00';
+    dateInputs[1].dispatchEvent(new Event('input'));
     dateInputs[1].dispatchEvent(new Event('change'));
 
     expect(emitted[0].desde).toEqual(new Date(2026, 0, 15, 0, 0, 0, 0));

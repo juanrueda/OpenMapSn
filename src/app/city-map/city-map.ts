@@ -6,9 +6,12 @@ import {
   computed,
   effect,
   inject,
+  input,
+  output,
   signal,
   viewChild,
 } from '@angular/core';
+import { MatSidenavModule } from '@angular/material/sidenav';
 import * as L from 'leaflet';
 import { HeatLayer } from 'leaflet.heat';
 import { FiltersPanel } from '../filters-panel/filters-panel';
@@ -25,7 +28,7 @@ interface ResolvedEvent {
 
 @Component({
   selector: 'app-city-map',
-  imports: [FiltersPanel],
+  imports: [FiltersPanel, MatSidenavModule],
   templateUrl: './city-map.html',
   styleUrl: './city-map.css',
 })
@@ -33,6 +36,9 @@ export class CityMap implements AfterViewInit, OnDestroy {
   private readonly mapContainer = viewChild.required<ElementRef<HTMLDivElement>>('map');
   private readonly eventService = inject(EventService);
   private readonly geocodingService = inject(GeocodingService);
+
+  readonly filtersOpened = input(true);
+  readonly filtersOpenedChange = output<boolean>();
 
   protected readonly events = this.eventService.events;
   protected readonly filters = signal(createDefaultFilters());
@@ -54,6 +60,7 @@ export class CityMap implements AfterViewInit, OnDestroy {
 
   private map?: L.Map;
   private heatLayer?: HeatLayer;
+  private resizeObserver?: ResizeObserver;
 
   constructor() {
     effect(() => {
@@ -96,10 +103,16 @@ export class CityMap implements AfterViewInit, OnDestroy {
     map.addLayer(this.heatLayer as unknown as L.Layer);
 
     this.updateHeatLayer();
+    if (typeof ResizeObserver !== 'undefined') {
+      this.resizeObserver = new ResizeObserver(() => this.map?.invalidateSize());
+      this.resizeObserver.observe(this.mapContainer().nativeElement);
+    }
     void this.loadResolvedEvents(map);
   }
 
   ngOnDestroy(): void {
+    this.resizeObserver?.disconnect();
+    this.resizeObserver = undefined;
     const map = this.map;
     this.map = undefined;
     this.heatLayer = undefined;

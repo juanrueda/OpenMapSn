@@ -1,42 +1,59 @@
-<aside class="filters-panel" aria-label="Filtros del mapa de calor">
+<aside id="filters-panel" class="filters-panel" aria-label="Filtros del mapa de calor">
   <h2>Filtros</h2>
+  <mat-divider />
 
-  <label class="filter-field">
-    <span>Categoría</span>
-    <select [value]="filters().categoria" (change)="onCategoryChange($any($event.target).value)">
-      @for (category of categories; track category.value) {
-        <option [value]="category.value">{{ category.label }}</option>
-      }
-    </select>
-  </label>
+  <div class="filters-fields">
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Categoría</mat-label>
+      <select
+        matNativeControl
+        [value]="filters().categoria"
+        (change)="onCategoryChange($any($event.target).value)"
+      >
+        @for (category of categories; track category.value) {
+          <option [value]="category.value">{{ category.label }}</option>
+        }
+      </select>
+    </mat-form-field>
 
-  <label class="filter-field">
-    <span>Subcategoría</span>
-    <select [value]="filters().subtipo" (change)="onSubtypeChange($any($event.target).value)">
-      <option value="todos">Todas</option>
-      @for (subtype of subtypes(); track subtype) {
-        <option [value]="subtype">{{ subtype }}</option>
-      }
-    </select>
-  </label>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Subcategoría</mat-label>
+      <select
+        matNativeControl
+        [value]="filters().subtipo"
+        (change)="onSubtypeChange($any($event.target).value)"
+      >
+        <option value="todos">Todas</option>
+        @for (subtype of subtypes(); track subtype) {
+          <option [value]="subtype">{{ subtype }}</option>
+        }
+      </select>
+    </mat-form-field>
 
-  <label class="filter-field">
-    <span>Desde</span>
-    <input
-      type="date"
-      [value]="desdeValue()"
-      [max]="hastaValue()"
-      (change)="onDesdeChange($any($event.target).value)"
-    />
-  </label>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Desde</mat-label>
+      <input
+        matInput
+        [matDatepicker]="desdePicker"
+        [value]="filters().desde"
+        [max]="filters().hasta"
+        (dateChange)="onDesdeChange($event.value)"
+      />
+      <mat-datepicker-toggle matIconSuffix [for]="desdePicker" />
+      <mat-datepicker #desdePicker />
+    </mat-form-field>
 
-  <label class="filter-field">
-    <span>Hasta</span>
-    <input
-      type="date"
-      [value]="hastaValue()"
-      [min]="desdeValue()"
-      (change)="onHastaChange($any($event.target).value)"
-    />
-  </label>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Hasta</mat-label>
+      <input
+        matInput
+        [matDatepicker]="hastaPicker"
+        [value]="filters().hasta"
+        [min]="filters().desde"
+        (dateChange)="onHastaChange($event.value)"
+      />
+      <mat-datepicker-toggle matIconSuffix [for]="hastaPicker" />
+      <mat-datepicker #hastaPicker />
+    </mat-form-field>
+  </div>
 </aside>
