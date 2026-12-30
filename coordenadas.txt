@@ -1,0 +1,10 @@
+Centro
+-33.355194, -60.226726 (latitud, longitud)
+Límites
+-33.451209, -60.365429, -33.259073, -60.088024
+(sur, oeste, norte, este)
+Límites (bbox seleccionado manualmente)
+-33.438604, -60.327646, -33.288064, -60.143505
+(sur, oeste, norte, este)
+Zoom
+12
