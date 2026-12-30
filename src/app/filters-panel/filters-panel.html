@@ -1,0 +1,42 @@
+<aside class="filters-panel" aria-label="Filtros del mapa de calor">
+  <h2>Filtros</h2>
+
+  <label class="filter-field">
+    <span>Categoría</span>
+    <select [value]="filters().categoria" (change)="onCategoryChange($any($event.target).value)">
+      @for (category of categories; track category.value) {
+        <option [value]="category.value">{{ category.label }}</option>
+      }
+    </select>
+  </label>
+
+  <label class="filter-field">
+    <span>Subcategoría</span>
+    <select [value]="filters().subtipo" (change)="onSubtypeChange($any($event.target).value)">
+      <option value="todos">Todas</option>
+      @for (subtype of subtypes(); track subtype) {
+        <option [value]="subtype">{{ subtype }}</option>
+      }
+    </select>
+  </label>
+
+  <label class="filter-field">
+    <span>Desde</span>
+    <input
+      type="date"
+      [value]="desdeValue()"
+      [max]="hastaValue()"
+      (change)="onDesdeChange($any($event.target).value)"
+    />
+  </label>
+
+  <label class="filter-field">
+    <span>Hasta</span>
+    <input
+      type="date"
+      [value]="hastaValue()"
+      [min]="desdeValue()"
+      (change)="onHastaChange($any($event.target).value)"
+    />
+  </label>
+</aside>

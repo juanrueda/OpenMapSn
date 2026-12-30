@@ -1,1 +1,9 @@
-<div #map class="map" aria-label="Mapa de San Nicolás de los Arroyos"></div>
+<div class="map-layout">
+  <app-filters-panel
+    [events]="events()"
+    [filters]="filters()"
+    (filtersChange)="filters.set($event)"
+  />
+
+  <div #map class="map" aria-label="Mapa de calor de San Nicolás de los Arroyos"></div>
+</div>

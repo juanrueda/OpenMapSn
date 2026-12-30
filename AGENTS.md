@@ -9,7 +9,7 @@ Frontend-only tool to visualize two city heatmaps on a map: most frequent traffi
 ## Roadmap / current milestone
 
 1. Show the geolocalized city map via OpenStreetMap (done — `CityMap` renders Leaflet + OSM tiles centered on San Nicolás de los Arroyos with `CITY_CENTER`/`CITY_ZOOM` in `city-map.ts`; no boundary polygon is drawn because the city relation omits other localities in the partido).
-2. Overlay heatmaps from simulated in-memory data (in progress — mock events live in `EventService`; `CityMap` geocodes them and draws temporary circle markers).
+2. Overlay heatmaps from simulated in-memory data (implemented — `CityMap` geocodes mock events from `EventService` and renders a `leaflet.heat` layer; no point markers/tooltips, for privacy. `FiltersPanel` on the left filters by category, subtype and date range, defaulting to the last year).
 3. Real data integration is out of scope for this repo (separate backend project).
 
 ## Commands
@@ -34,5 +34,7 @@ Frontend-only tool to visualize two city heatmaps on a map: most frequent traffi
 - The app is **zoneless** (no `zone.js` dependency; `app.config.ts` registers `provideBrowserGlobalErrorListeners` and `provideRouter` only). Use signals for reactive state, not `NgZone`/zone-dependent patterns.
 - Map rendering uses Leaflet (a CommonJS package, whitelisted in `angular.json` `allowedCommonJsDependencies`). Its CSS is loaded from `angular.json` `styles`; keep it there rather than importing it in component CSS.
 - City config (center, zoom, bbox, query context, Nominatim/Overpass URLs) is centralized in `src/app/city-map/city-config.ts`. `GeocodingService` resolves `calle`+`altura` via Nominatim and `calle`+`entrecalle1`/`entrecalle2` via Overpass (midpoint of both intersections), with in-memory caching and a 1 req/s queue controlled by `GEOCODING_REQUEST_INTERVAL_MS` (tests set it to 0 and mock HTTP).
+- Filter logic is pure and lives in `src/app/models/event-filters.ts` (`createDefaultFilters`, `filterEvents`, `getSubtypes`), consumed by `FiltersPanel` and `CityMap`. `CityMap` resolves/geocodes events once and recomputes heat points on filter changes; don't add per-event markers/tooltips.
+- `leaflet.heat` 1.x ships ESM but its types target Leaflet 2 generics (`L.Layer<...>`), while the app uses Leaflet 1.9 typings. Add it with `map.addLayer(heatLayer as unknown as L.Layer)`; tests stub `HTMLCanvasElement.prototype.getContext` because jsdom has no canvas implementation.
 - Angular 20+ naming, as produced by `ng generate component <name>`: no `.component` file suffix (`city-map.ts`, `city-map.html`, `city-map.css`) and no `Component` class suffix (`class CityMap`). Selector prefix is `app-`. Components are standalone and imported directly into `imports: []`.
 - Prettier (`.prettierrc`: 100 cols, single quotes) is installed but not enforced, and several existing files fail `prettier --check`. Do **not** mass-reformat; only keep new/edited code consistent with nearby style (2-space indent, single quotes, final newline per `.editorconfig`).
