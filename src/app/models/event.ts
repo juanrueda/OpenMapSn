@@ -1,10 +1,8 @@
-export type EventType = 'accidente' | 'delito';
-
 export interface EventInit {
   id: string;
-  tipo: EventType;
-  subtipo: string;
-  descripcion: string;
+  tipoId: number;
+  subtipoSecuencial?: number;
+  descripcion?: string;
   calle: string;
   altura?: number;
   entrecalle1?: string;
@@ -12,11 +10,13 @@ export interface EventInit {
   fechaHora: Date;
 }
 
+export type EventoInput = Omit<EventInit, 'id'>;
+
 export class Event implements EventInit {
   id: string;
-  tipo: EventType;
-  subtipo: string;
-  descripcion: string;
+  tipoId: number;
+  subtipoSecuencial?: number;
+  descripcion?: string;
   calle: string;
   altura?: number;
   entrecalle1?: string;
@@ -25,8 +25,8 @@ export class Event implements EventInit {
 
   constructor(init: EventInit) {
     this.id = init.id;
-    this.tipo = init.tipo;
-    this.subtipo = init.subtipo;
+    this.tipoId = init.tipoId;
+    this.subtipoSecuencial = init.subtipoSecuencial;
     this.descripcion = init.descripcion;
     this.calle = init.calle;
     this.altura = init.altura;

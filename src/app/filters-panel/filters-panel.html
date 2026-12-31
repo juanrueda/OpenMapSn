@@ -4,28 +4,29 @@
 
   <div class="filters-fields">
     <mat-form-field appearance="outline" subscriptSizing="dynamic">
-      <mat-label>Categoría</mat-label>
+      <mat-label>Tipo</mat-label>
       <select
         matNativeControl
-        [value]="filters().categoria"
-        (change)="onCategoryChange($any($event.target).value)"
+        [value]="filters().tipo"
+        (change)="onTipoChange($any($event.target).value)"
       >
-        @for (category of categories; track category.value) {
-          <option [value]="category.value">{{ category.label }}</option>
+        <option value="todos">Todos</option>
+        @for (tipo of tipos(); track tipo.id) {
+          <option [value]="tipo.id">{{ tipo.nombre }}</option>
         }
       </select>
     </mat-form-field>
 
     <mat-form-field appearance="outline" subscriptSizing="dynamic">
-      <mat-label>Subcategoría</mat-label>
+      <mat-label>Subtipo</mat-label>
       <select
         matNativeControl
         [value]="filters().subtipo"
-        (change)="onSubtypeChange($any($event.target).value)"
+        (change)="onSubtipoChange($any($event.target).value)"
       >
-        <option value="todos">Todas</option>
-        @for (subtype of subtypes(); track subtype) {
-          <option [value]="subtype">{{ subtype }}</option>
+        <option value="todos">Todos</option>
+        @for (option of subtipoOptions(); track option.key) {
+          <option [value]="option.key">{{ option.etiqueta }}</option>
         }
       </select>
     </mat-form-field>

@@ -1,0 +1,44 @@
+<h2 mat-dialog-title>{{ data.subtipo ? 'Editar subtipo' : 'Nuevo subtipo' }}</h2>
+
+<form [formGroup]="form" (ngSubmit)="guardar()">
+  <mat-dialog-content>
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Tipo</mat-label>
+      <mat-select formControlName="tipoId" placeholder="Seleccioná un tipo">
+        @for (tipo of tipos(); track tipo.id) {
+          <mat-option [value]="tipo.id">{{ tipo.nombre }}</mat-option>
+        }
+      </mat-select>
+      @if (data.subtipo) {
+        <mat-hint>El tipo de un subtipo no se puede cambiar.</mat-hint>
+      } @else if (form.controls.tipoId.invalid && form.controls.tipoId.touched) {
+        <mat-error>Seleccioná un tipo.</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Nombre</mat-label>
+      <input matInput formControlName="nombre" maxlength="60" autocomplete="off" cdkFocusInitial />
+      @if (form.controls.nombre.invalid && form.controls.nombre.touched) {
+        <mat-error>Ingresá un nombre de hasta 60 caracteres.</mat-error>
+      }
+    </mat-form-field>
+
+    @if (data.subtipo) {
+      <p class="form-hint">Secuencial dentro del tipo: {{ data.subtipo.secuencial }}</p>
+    } @else {
+      <p class="form-hint">El secuencial se asigna automáticamente dentro del tipo elegido.</p>
+    }
+
+    @if (error()) {
+      <p class="form-error" role="alert">{{ error() }}</p>
+    }
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button type="button" mat-button mat-dialog-close [disabled]="saving()">Cancelar</button>
+    <button type="submit" mat-flat-button [disabled]="saving()">
+      {{ saving() ? 'Guardando…' : 'Guardar' }}
+    </button>
+  </mat-dialog-actions>
+</form>

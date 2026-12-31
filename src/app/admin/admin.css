@@ -1,0 +1,73 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background: var(--mat-sys-surface-container-low, #f8fafc);
+}
+
+.admin-toolbar {
+  flex: 0 0 auto;
+  height: 64px;
+  background: var(--mat-sys-surface, #ffffff);
+  color: #0369a1;
+  border-bottom: 1px solid var(--mat-sys-outline-variant, #e2e8f0);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+}
+
+.back-link {
+  color: inherit;
+}
+
+.toolbar-title {
+  margin-left: 12px;
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: #0369a1;
+}
+
+.admin-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 0 max(16px, calc((100vw - 1200px) / 2));
+  background: var(--mat-sys-surface, #ffffff);
+  border-bottom: 1px solid var(--mat-sys-outline-variant, #e2e8f0);
+  overflow-x: auto;
+}
+
+.admin-tabs a {
+  padding: 14px 18px 12px;
+  border-bottom: 3px solid transparent;
+  color: var(--mat-sys-on-surface-variant);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.admin-tabs a:hover {
+  color: var(--mat-sys-primary);
+  background: var(--mat-sys-surface-container-low);
+}
+
+.admin-tabs a.active {
+  color: var(--mat-sys-primary);
+  border-bottom-color: var(--mat-sys-primary);
+}
+
+.admin-content {
+  flex: 1;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+}
+
+@media (max-width: 600px) {
+  .back-label {
+    display: none;
+  }
+
+  .toolbar-title {
+    font-size: 1.15rem;
+  }
+}

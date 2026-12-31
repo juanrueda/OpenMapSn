@@ -1,13 +1,44 @@
-import { Event, EventType } from './event';
+import { Event } from './event';
+import { Subtipo } from './subtipo';
+import { Tipo } from './tipo';
 
-export type CategoryFilter = EventType | 'todos';
-export type SubtypeFilter = string | 'todos';
+export type TipoFilter = number | 'todos';
+export type SubtipoFilter = string | 'todos';
 
 export interface EventFilters {
-  categoria: CategoryFilter;
-  subtipo: SubtypeFilter;
+  tipo: TipoFilter;
+  subtipo: SubtipoFilter;
   desde: Date;
   hasta: Date;
+}
+
+export interface SubtipoOption {
+  key: string;
+  tipoId: number;
+  secuencial: number;
+  nombre: string;
+  etiqueta: string;
+}
+
+export function crearSubtipoKey(tipoId: number, secuencial: number): string {
+  return `${tipoId}:${secuencial}`;
+}
+
+export function parsearSubtipoKey(
+  key: string,
+): { tipoId: number; secuencial: number } | null {
+  const match = /^(\d+):(\d+)$/.exec(key);
+  if (!match) {
+    return null;
+  }
+
+  const tipoId = Number(match[1]);
+  const secuencial = Number(match[2]);
+  if (tipoId < 1 || secuencial < 1) {
+    return null;
+  }
+
+  return { tipoId, secuencial };
 }
 
 export function startOfDay(date: Date): Date {
@@ -25,7 +56,7 @@ export function createDefaultFilters(referenceDate: Date = new Date()): EventFil
   );
 
   return {
-    categoria: 'todos',
+    tipo: 'todos',
     subtipo: 'todos',
     desde,
     hasta,
@@ -35,13 +66,19 @@ export function createDefaultFilters(referenceDate: Date = new Date()): EventFil
 export function filterEvents(events: Event[], filters: EventFilters): Event[] {
   const desde = startOfDay(filters.desde).getTime();
   const hasta = endOfDay(filters.hasta).getTime();
+  const subtipoSeleccionado =
+    filters.subtipo === 'todos' ? null : parsearSubtipoKey(filters.subtipo);
 
   return events.filter((event) => {
-    if (filters.categoria !== 'todos' && event.tipo !== filters.categoria) {
+    if (filters.tipo !== 'todos' && event.tipoId !== filters.tipo) {
       return false;
     }
 
-    if (filters.subtipo !== 'todos' && event.subtipo !== filters.subtipo) {
+    if (
+      subtipoSeleccionado &&
+      (event.tipoId !== subtipoSeleccionado.tipoId ||
+        event.subtipoSecuencial !== subtipoSeleccionado.secuencial)
+    ) {
       return false;
     }
 
@@ -50,14 +87,39 @@ export function filterEvents(events: Event[], filters: EventFilters): Event[] {
   });
 }
 
-export function getSubtypes(events: Event[], categoria: CategoryFilter): string[] {
-  return [
-    ...new Set(
-      events
-        .filter((event) => categoria === 'todos' || event.tipo === categoria)
-        .map((event) => event.subtipo),
-    ),
-  ].sort((a, b) => a.localeCompare(b, 'es'));
+export function getSubtipoOptions(
+  tipos: Tipo[],
+  subtipos: Subtipo[],
+  tipoFiltro: TipoFilter,
+): SubtipoOption[] {
+  const tiposPorId = new Map(tipos.map((tipo) => [tipo.id, tipo]));
+
+  return subtipos
+    .filter((subtipo) => tipoFiltro === 'todos' || subtipo.tipoId === tipoFiltro)
+    .flatMap((subtipo) => {
+      const tipo = tiposPorId.get(subtipo.tipoId);
+      if (!tipo) {
+        return [];
+      }
+
+      return [
+        {
+          key: crearSubtipoKey(subtipo.tipoId, subtipo.secuencial),
+          tipoId: subtipo.tipoId,
+          secuencial: subtipo.secuencial,
+          nombre: subtipo.nombre,
+          etiqueta:
+            tipoFiltro === 'todos' ? `${tipo.nombre} · ${subtipo.nombre}` : subtipo.nombre,
+          tipoNombre: tipo.nombre,
+        },
+      ];
+    })
+    .sort(
+      (a, b) =>
+        a.tipoNombre.localeCompare(b.tipoNombre, 'es') ||
+        a.secuencial - b.secuencial,
+    )
+    .map(({ tipoNombre: _tipoNombre, ...option }) => option);
 }
 
 export function toDateInputValue(date: Date): string {

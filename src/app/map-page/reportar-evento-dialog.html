@@ -1,0 +1,95 @@
+<h2 mat-dialog-title>Reportar evento</h2>
+
+<form [formGroup]="form" (ngSubmit)="guardar()">
+  <mat-dialog-content>
+
+    <div class="form-grid">
+      <mat-form-field appearance="outline">
+        <mat-label>Tipo</mat-label>
+        <mat-select formControlName="tipoId" placeholder="Seleccioná un tipo">
+          @for (tipo of tipos(); track tipo.id) {
+            <mat-option [value]="tipo.id">{{ tipo.nombre }}</mat-option>
+          }
+        </mat-select>
+        @if (form.controls.tipoId.invalid && form.controls.tipoId.touched) {
+          <mat-error>Seleccioná un tipo.</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Subtipo (opcional)</mat-label>
+        <mat-select formControlName="subtipoSecuencial" placeholder="Sin subtipo">
+          <mat-option [value]="null">Sin subtipo</mat-option>
+          @for (subtipo of subtiposDisponibles(); track subtipo.secuencial) {
+            <mat-option [value]="subtipo.secuencial">{{ subtipo.nombre }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="span-1">
+        <mat-label>Calle</mat-label>
+        <input matInput formControlName="calle" maxlength="120" autocomplete="off" />
+        @if (form.controls.calle.invalid && form.controls.calle.touched) {
+          <mat-error>Ingresá el nombre de la calle.</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="span-1">
+        <mat-label>Altura</mat-label>
+        <input matInput type="number" min="1" step="1" formControlName="altura" />
+        @if (form.controls.altura.invalid && form.controls.altura.touched) {
+          <mat-error>Ingresá una altura entera mayor a cero.</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Entre calle 1</mat-label>
+        <input matInput formControlName="entrecalle1" maxlength="120" autocomplete="off" />
+        @if (form.controls.entrecalle1.invalid && form.controls.entrecalle1.touched) {
+          <mat-error>Ingresá hasta 120 caracteres.</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Entre calle 2</mat-label>
+        <input matInput formControlName="entrecalle2" maxlength="120" autocomplete="off" />
+        @if (form.controls.entrecalle2.invalid && form.controls.entrecalle2.touched) {
+          <mat-error>Ingresá hasta 120 caracteres.</mat-error>
+        }
+      </mat-form-field>
+
+      @if (submitted() && form.hasError('entrecallesIncompletas')) {
+        <p class="form-error span-2" role="alert">
+          Completá ambas entrecalles o dejá las dos vacías.
+        </p>
+      }
+      @if (submitted() && form.hasError('entrecallesIguales')) {
+        <p class="form-error span-2" role="alert">Las entrecalles deben ser distintas.</p>
+      }
+      @if (submitted() && form.hasError('ubicacionRequerida')) {
+        <p class="form-error span-2" role="alert">
+          Ingresá una altura o ambas entrecalles para ubicar el evento.
+        </p>
+      }
+
+      <mat-form-field appearance="outline" class="span-2">
+        <mat-label>Fecha y hora</mat-label>
+        <input matInput type="datetime-local" formControlName="fechaHora" />
+        @if (form.controls.fechaHora.invalid && form.controls.fechaHora.touched) {
+          <mat-error>Ingresá la fecha y hora del evento.</mat-error>
+        }
+      </mat-form-field>
+    </div>
+
+    @if (error()) {
+      <p class="form-error" role="alert">{{ error() }}</p>
+    }
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button type="button" mat-button mat-dialog-close [disabled]="saving()">Cancelar</button>
+    <button type="submit" mat-flat-button [disabled]="saving()">
+      {{ saving() ? 'Enviando…' : 'Reportar evento' }}
+    </button>
+  </mat-dialog-actions>
+</form>

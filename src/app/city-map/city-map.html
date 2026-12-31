@@ -5,11 +5,7 @@
     [opened]="filtersOpened()"
     (openedChange)="filtersOpenedChange.emit($event)"
   >
-    <app-filters-panel
-      [events]="events()"
-      [filters]="filters()"
-      (filtersChange)="filters.set($event)"
-    />
+    <app-filters-panel [filters]="filters()" (filtersChange)="filters.set($event)" />
   </mat-drawer>
 
   <mat-drawer-content class="map-content">

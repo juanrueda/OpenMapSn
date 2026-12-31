@@ -12,8 +12,8 @@ const nextTick = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
 function buildEvent(overrides: Partial<Event>): Event {
   return new Event({
     id: 'test-event',
-    tipo: 'accidente',
-    subtipo: 'choque',
+    tipoId: 1,
+    subtipoSecuencial: 1,
     descripcion: 'Evento de prueba',
     calle: 'Mitre',
     fechaHora: new Date('2026-12-30T10:00:00'),

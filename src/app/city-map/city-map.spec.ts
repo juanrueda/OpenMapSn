@@ -33,15 +33,16 @@ function createCanvasContextStub(): CanvasRenderingContext2D {
   return context as unknown as CanvasRenderingContext2D;
 }
 
-function buildEvent(): Event {
+function buildEvent(overrides: Partial<Event> = {}): Event {
   return new Event({
     id: 'test-event',
-    tipo: 'accidente',
-    subtipo: 'choque',
+    tipoId: 1,
+    subtipoSecuencial: 1,
     descripcion: 'Evento de prueba',
     calle: 'Mitre',
     altura: 1200,
     fechaHora: new Date(),
+    ...overrides,
   });
 }
 
@@ -57,9 +58,8 @@ describe('CityMap', () => {
   async function createCityMap(
     events: Event[],
     resolveEvent: (event: Event) => Promise<EventLocation | null> = async () => null,
+    eventsSignal = signal(events),
   ): Promise<ComponentFixture<CityMap>> {
-    const eventsSignal = signal(events);
-
     await TestBed.configureTestingModule({
       imports: [CityMap],
       providers: [
@@ -67,7 +67,10 @@ describe('CityMap', () => {
         provideHttpClientTesting(),
         {
           provide: EventService,
-          useValue: { events: eventsSignal, getEvents: () => events },
+          useValue: {
+            eventos: eventsSignal.asReadonly(),
+            getEvento: (id: string) => eventsSignal().find((event) => event.id === id),
+          },
         },
         {
           provide: GeocodingService,
@@ -79,6 +82,20 @@ describe('CityMap', () => {
     const fixture = TestBed.createComponent(CityMap);
     await fixture.whenStable();
     return fixture;
+  }
+
+  function lastHeatPoints(setLatLngs: ReturnType<typeof vi.spyOn>): Array<{ lat: number; lng: number }> {
+    const calls = setLatLngs.mock.calls;
+    return calls[calls.length - 1][0] as Array<{ lat: number; lng: number }>;
+  }
+
+  async function flushChanges(fixture: ComponentFixture<CityMap>): Promise<void> {
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    await Promise.resolve();
+    fixture.detectChanges();
+    await fixture.whenStable();
   }
 
   it('should create', async () => {
@@ -105,14 +122,46 @@ describe('CityMap', () => {
       lng: -60.22,
     }));
 
-    await Promise.resolve();
-    fixture.detectChanges();
     await fixture.whenStable();
+    fixture.detectChanges();
 
-    const calls = setLatLngs.mock.calls;
-    const lastPoints = calls[calls.length - 1][0] as Array<{ lat: number; lng: number }>;
-    expect(lastPoints).toHaveLength(1);
-    expect(lastPoints[0].lat).toBeCloseTo(-33.35);
-    expect(lastPoints[0].lng).toBeCloseTo(-60.22);
+    const points = lastHeatPoints(setLatLngs);
+    expect(points).toHaveLength(1);
+    expect(points[0].lat).toBeCloseTo(-33.35);
+    expect(points[0].lng).toBeCloseTo(-60.22);
+  });
+
+  it('reconciles added, edited and deleted events without stale heat points', async () => {
+    const setLatLngs = vi.spyOn(HeatLayer.prototype, 'setLatLngs');
+    const eventsSignal = signal<Event[]>([
+      buildEvent({ id: 'e1', calle: 'Mitre', altura: 1200 }),
+    ]);
+    const fixture = await createCityMap(
+      eventsSignal(),
+      async (event) => ({
+        lat: event.calle === 'Mitre' ? -33.35 : -33.4,
+        lng: event.calle === 'Mitre' ? -60.22 : -60.25,
+      }),
+      eventsSignal,
+    );
+
+    await flushChanges(fixture);
+    expect(lastHeatPoints(setLatLngs)).toHaveLength(1);
+
+    eventsSignal.set([
+      buildEvent({ id: 'e1', calle: 'Rivadavia', altura: 450 }),
+      buildEvent({ id: 'e2', calle: 'Mitre', altura: 1200 }),
+    ]);
+    await flushChanges(fixture);
+
+    let points = lastHeatPoints(setLatLngs);
+    expect(points).toHaveLength(2);
+    expect(points.some((point) => Math.abs(point.lat + 33.4) < 0.0001)).toBe(true);
+
+    eventsSignal.set([]);
+    await flushChanges(fixture);
+
+    points = lastHeatPoints(setLatLngs);
+    expect(points).toHaveLength(0);
   });
 });

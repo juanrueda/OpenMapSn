@@ -1,60 +1,35 @@
-import { provideHttpClient } from '@angular/common/http';
-import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
 import { App } from './app';
 import { routes } from './app.routes';
 
-function createCanvasContextStub(): CanvasRenderingContext2D {
-  const context = new Proxy(
-    {},
-    {
-      get(_target, property) {
-        if (property === 'canvas') {
-          return document.createElement('canvas');
-        }
-        if (property === 'createLinearGradient') {
-          return () => ({ addColorStop: () => undefined });
-        }
-        if (property === 'getImageData') {
-          return () => ({ data: { buffer: new ArrayBuffer(1024) } });
-        }
-        return () => undefined;
-      },
-      set() {
-        return true;
-      },
-    },
-  );
-
-  return context as unknown as CanvasRenderingContext2D;
-}
-
 describe('App', () => {
-  beforeEach(async () => {
-    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(createCanvasContextStub());
-
+  it('should create the app shell', async () => {
     await TestBed.configureTestingModule({
       imports: [App],
-      providers: [provideRouter(routes), provideHttpClient(), provideHttpClientTesting()],
-    })
-      .compileComponents();
-  });
+      providers: [provideRouter([])],
+    }).compileComponents();
 
-  afterEach(() => {
-    vi.restoreAllMocks();
-  });
-
-  it('should create the app', () => {
     const fixture = TestBed.createComponent(App);
-    const app = fixture.componentInstance;
-    expect(app).toBeTruthy();
+    fixture.detectChanges();
+    expect(fixture.componentInstance).toBeTruthy();
+    expect((fixture.nativeElement as HTMLElement).querySelector('router-outlet')).toBeTruthy();
   });
 
-  it('should render title', async () => {
-    const fixture = TestBed.createComponent(App);
-    await fixture.whenStable();
-    const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('h1')?.textContent).toContain('Mapas abiertos San Nicolás');
+  it('renders the admin dashboard at /admin', async () => {
+    TestBed.configureTestingModule({
+      providers: [provideRouter(routes)],
+    });
+
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/admin');
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+
+    const element = harness.fixture.nativeElement as HTMLElement;
+    expect(element.querySelector('app-admin')).toBeTruthy();
+    expect(element.textContent).toContain('Administración');
+    expect(element.textContent).toContain('Eventos');
   });
 });

@@ -1,17 +1,18 @@
-import { Component, computed, input, output } from '@angular/core';
+import { Component, computed, inject, input, output } from '@angular/core';
 import { MAT_DATE_LOCALE, provideNativeDateAdapter } from '@angular/material/core';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import {
-  CategoryFilter,
   EventFilters,
+  SubtipoFilter,
+  TipoFilter,
   endOfDay,
-  getSubtypes,
+  getSubtipoOptions,
   startOfDay,
 } from '../models/event-filters';
-import { Event } from '../models/event';
+import { TiposService } from '../services/tipos.service';
 
 @Component({
   selector: 'app-filters-panel',
@@ -21,32 +22,34 @@ import { Event } from '../models/event';
   styleUrl: './filters-panel.css',
 })
 export class FiltersPanel {
-  readonly events = input.required<Event[]>();
+  private readonly tiposService = inject(TiposService);
+
   readonly filters = input.required<EventFilters>();
   readonly filtersChange = output<EventFilters>();
 
-  protected readonly categories: { value: CategoryFilter; label: string }[] = [
-    { value: 'todos', label: 'Todos' },
-    { value: 'accidente', label: 'Accidentes' },
-    { value: 'delito', label: 'Delitos' },
-  ];
-
-  protected readonly subtypes = computed(() =>
-    getSubtypes(this.events(), this.filters().categoria),
+  protected readonly tipos = this.tiposService.tipos;
+  protected readonly subtipoOptions = computed(() =>
+    getSubtipoOptions(this.tipos(), this.tiposService.subtipos(), this.filters().tipo),
   );
 
-  protected onCategoryChange(value: string): void {
-    const categoria = value as CategoryFilter;
+  protected onTipoChange(value: string): void {
+    const tipo: TipoFilter = value === 'todos' ? 'todos' : Number(value);
     const current = this.filters();
-    const subtypes = getSubtypes(this.events(), categoria);
+    const options = getSubtipoOptions(
+      this.tipos(),
+      this.tiposService.subtipos(),
+      tipo,
+    );
     const subtipo =
-      current.subtipo !== 'todos' && subtypes.includes(current.subtipo) ? current.subtipo : 'todos';
+      current.subtipo !== 'todos' && options.some((option) => option.key === current.subtipo)
+        ? current.subtipo
+        : 'todos';
 
-    this.filtersChange.emit({ ...current, categoria, subtipo });
+    this.filtersChange.emit({ ...current, tipo, subtipo });
   }
 
-  protected onSubtypeChange(value: string): void {
-    this.filtersChange.emit({ ...this.filters(), subtipo: value });
+  protected onSubtipoChange(value: string): void {
+    this.filtersChange.emit({ ...this.filters(), subtipo: value as SubtipoFilter });
   }
 
   protected onDesdeChange(date: Date | null): void {

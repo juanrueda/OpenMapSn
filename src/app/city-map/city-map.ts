@@ -9,6 +9,7 @@ import {
   input,
   output,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
 import { MatSidenavModule } from '@angular/material/sidenav';
@@ -24,6 +25,12 @@ import { CITY_CENTER, CITY_ZOOM } from './city-config';
 interface ResolvedEvent {
   event: Event;
   location: EventLocation;
+  signature: string;
+}
+
+interface PendingResolution {
+  signature: string;
+  token: number;
 }
 
 @Component({
@@ -40,7 +47,7 @@ export class CityMap implements AfterViewInit, OnDestroy {
   readonly filtersOpened = input(true);
   readonly filtersOpenedChange = output<boolean>();
 
-  protected readonly events = this.eventService.events;
+  protected readonly events = this.eventService.eventos;
   protected readonly filters = signal(createDefaultFilters());
 
   private readonly resolvedEvents = signal<ResolvedEvent[]>([]);
@@ -61,8 +68,16 @@ export class CityMap implements AfterViewInit, OnDestroy {
   private map?: L.Map;
   private heatLayer?: HeatLayer;
   private resizeObserver?: ResizeObserver;
+  private readonly pendingResolutions = new Map<string, PendingResolution>();
+  private nextResolutionToken = 0;
+  private destroyed = false;
 
   constructor() {
+    effect(() => {
+      const events = this.events();
+      untracked(() => this.reconcileEvents(events));
+    });
+
     effect(() => {
       const points = this.heatPoints();
       const heatLayer = this.heatLayer;
@@ -107,10 +122,11 @@ export class CityMap implements AfterViewInit, OnDestroy {
       this.resizeObserver = new ResizeObserver(() => this.map?.invalidateSize());
       this.resizeObserver.observe(this.mapContainer().nativeElement);
     }
-    void this.loadResolvedEvents(map);
   }
 
   ngOnDestroy(): void {
+    this.destroyed = true;
+    this.pendingResolutions.clear();
     this.resizeObserver?.disconnect();
     this.resizeObserver = undefined;
     const map = this.map;
@@ -125,16 +141,68 @@ export class CityMap implements AfterViewInit, OnDestroy {
     );
   }
 
-  private async loadResolvedEvents(map: L.Map): Promise<void> {
-    for (const event of this.events()) {
-      const location = await this.geocodingService.resolveEvent(event);
-      if (this.map !== map) {
-        return;
-      }
-
-      if (location) {
-        this.resolvedEvents.update((current) => [...current, { event, location }]);
+  private reconcileEvents(events: Event[]): void {
+    const currentIds = new Set(events.map((event) => event.id));
+    for (const id of [...this.pendingResolutions.keys()]) {
+      if (!currentIds.has(id)) {
+        this.pendingResolutions.delete(id);
       }
     }
+
+    const existingById = new Map(
+      this.resolvedEvents().map((resolved) => [resolved.event.id, resolved]),
+    );
+    const nextResolved: ResolvedEvent[] = [];
+    const eventsToResolve: Event[] = [];
+
+    for (const event of events) {
+      const signature = addressSignature(event);
+      const existing = existingById.get(event.id);
+      if (existing && existing.signature === signature) {
+        nextResolved.push({ event, location: existing.location, signature });
+      } else {
+        eventsToResolve.push(event);
+      }
+    }
+
+    this.resolvedEvents.set(nextResolved);
+
+    for (const event of eventsToResolve) {
+      const signature = addressSignature(event);
+      const pending = this.pendingResolutions.get(event.id);
+      if (pending && pending.signature === signature) {
+        continue;
+      }
+
+      const token = ++this.nextResolutionToken;
+      this.pendingResolutions.set(event.id, { signature, token });
+      void this.geocodingService.resolveEvent(event).then((location) => {
+        const currentPending = this.pendingResolutions.get(event.id);
+        if (this.destroyed || !currentPending || currentPending.token !== token) {
+          return;
+        }
+        this.pendingResolutions.delete(event.id);
+
+        const currentEvent = this.eventService
+          .getEvento(event.id);
+        if (!currentEvent || addressSignature(currentEvent) !== signature || !location) {
+          return;
+        }
+
+        this.resolvedEvents.update((current) => [
+          ...current.filter((resolved) => resolved.event.id !== event.id),
+          { event: currentEvent, location, signature },
+        ]);
+      });
+    }
   }
+}
+
+function addressSignature(event: Event): string {
+  return [
+    event.calle.trim().toLocaleLowerCase('es'),
+    event.altura ?? '',
+    (event.entrecalle1 ?? '').trim().toLocaleLowerCase('es'),
+    (event.entrecalle2 ?? '').trim().toLocaleLowerCase('es'),
+  ].join('|');
 }

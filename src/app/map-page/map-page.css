@@ -1,0 +1,58 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+.app-toolbar {
+  flex: 0 0 auto;
+  height: 64px;
+  background: var(--mat-sys-surface, #ffffff);
+  color: #0369a1;
+  border-bottom: 1px solid var(--mat-sys-outline-variant, #e2e8f0);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+}
+
+.filters-toggle {
+  color: inherit;
+}
+
+.app-title {
+  margin: 0 0 0 8px;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #0369a1;
+}
+
+.toolbar-spacer {
+  flex: 1;
+}
+
+.report-button {
+  margin-right: 8px;
+}
+
+.admin-link {
+  color: #0369a1;
+  font-weight: 600;
+}
+
+app-city-map {
+  flex: 1;
+  min-height: 0;
+}
+
+@media (max-width: 640px) {
+  .app-title {
+    font-size: 1.15rem;
+  }
+
+  .admin-link-label,
+  .report-label {
+    display: none;
+  }
+
+  .report-button {
+    margin-right: 0;
+  }
+}

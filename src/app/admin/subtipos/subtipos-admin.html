@@ -1,0 +1,75 @@
+<section class="admin-page" aria-labelledby="titulo-subtipos">
+  <header class="page-header">
+    <div>
+      <h1 id="titulo-subtipos">Subtipos</h1>
+      <p>Administrá los subtipos de cada tipo. El secuencial se asigna automáticamente.</p>
+    </div>
+    <div class="header-action">
+      <button mat-flat-button type="button" (click)="abrirFormulario()">
+        <mat-icon>add</mat-icon>
+        Nuevo subtipo
+      </button>
+    </div>
+  </header>
+
+  @if (rows().length === 0) {
+    <div class="empty-state">
+      <mat-icon>label</mat-icon>
+      <h2>Todavía no hay subtipos</h2>
+      <p>Creá un subtipo dentro de un tipo para poder clasificar los eventos.</p>
+    </div>
+  } @else {
+    <div class="table-wrapper">
+      <table mat-table [dataSource]="rows()" class="admin-table">
+        <ng-container matColumnDef="tipo">
+          <th mat-header-cell *matHeaderCellDef>Tipo</th>
+          <td mat-cell *matCellDef="let row">{{ row.tipoNombre }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="secuencial">
+          <th mat-header-cell *matHeaderCellDef>Secuencial</th>
+          <td mat-cell *matCellDef="let row">{{ row.subtipo.secuencial }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="nombre">
+          <th mat-header-cell *matHeaderCellDef>Nombre</th>
+          <td mat-cell *matCellDef="let row">{{ row.subtipo.nombre }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="eventos">
+          <th mat-header-cell *matHeaderCellDef>Eventos</th>
+          <td mat-cell *matCellDef="let row">{{ row.eventos }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="acciones">
+          <th mat-header-cell *matHeaderCellDef class="actions-header">Acciones</th>
+          <td mat-cell *matCellDef="let row">
+            <div class="cell-actions">
+              <button
+                mat-icon-button
+                type="button"
+                matTooltip="Editar"
+                [attr.aria-label]="'Editar ' + row.subtipo.nombre"
+                (click)="abrirFormulario(row.subtipo)"
+              >
+                <mat-icon>edit</mat-icon>
+              </button>
+              <button
+                mat-icon-button
+                type="button"
+                matTooltip="Eliminar"
+                [attr.aria-label]="'Eliminar ' + row.subtipo.nombre"
+                (click)="eliminar(row)"
+              >
+                <mat-icon>delete</mat-icon>
+              </button>
+            </div>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+      </table>
+    </div>
+  }
+</section>

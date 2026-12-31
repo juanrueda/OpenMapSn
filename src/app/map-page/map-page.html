@@ -1,0 +1,34 @@
+<mat-toolbar class="app-toolbar">
+  <button
+    mat-icon-button
+    type="button"
+    class="filters-toggle"
+    [attr.aria-label]="filtersOpened() ? 'Ocultar filtros' : 'Mostrar filtros'"
+    [attr.aria-expanded]="filtersOpened()"
+    aria-controls="filters-panel"
+    (click)="toggleFilters()"
+  >
+    <mat-icon>{{ filtersOpened() ? 'menu_open' : 'menu' }}</mat-icon>
+  </button>
+  <h1 class="app-title">Mapas abiertos San Nicolás</h1>
+  <span class="toolbar-spacer"></span>
+  <button
+    mat-flat-button
+    type="button"
+    class="report-button"
+    aria-label="Reportar evento"
+    (click)="abrirReporte()"
+  >
+    <mat-icon>add_location_alt</mat-icon>
+    <span class="report-label">Reportar evento</span>
+  </button>
+  <a mat-button routerLink="/admin" class="admin-link" aria-label="Administración">
+    <mat-icon>admin_panel_settings</mat-icon>
+    <span class="admin-link-label">Administración</span>
+  </a>
+</mat-toolbar>
+
+<app-city-map
+  [filtersOpened]="filtersOpened()"
+  (filtersOpenedChange)="filtersOpened.set($event)"
+></app-city-map>

@@ -1,0 +1,17 @@
+<mat-toolbar class="admin-toolbar">
+  <a mat-button routerLink="/" class="back-link">
+    <mat-icon>arrow_back</mat-icon>
+    <span class="back-label">Volver al mapa</span>
+  </a>
+  <span class="toolbar-title">Administración</span>
+</mat-toolbar>
+
+<nav class="admin-tabs" aria-label="Secciones de administración">
+  <a routerLink="eventos" routerLinkActive="active">Eventos</a>
+  <a routerLink="tipos" routerLinkActive="active">Tipos</a>
+  <a routerLink="subtipos" routerLinkActive="active">Subtipos</a>
+</nav>
+
+<main class="admin-content">
+  <router-outlet />
+</main>

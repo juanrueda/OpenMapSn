@@ -1,0 +1,90 @@
+<section class="admin-page" aria-labelledby="titulo-eventos">
+  <header class="page-header">
+    <div>
+      <h1 id="titulo-eventos">Eventos</h1>
+      <p>Cargá y mantené los eventos que se visualizan en el mapa de calor.</p>
+    </div>
+    <div class="header-action">
+      <button mat-flat-button type="button" (click)="abrirFormulario()">
+        <mat-icon>add</mat-icon>
+        Nuevo evento
+      </button>
+    </div>
+  </header>
+
+  @if (rows().length === 0) {
+    <div class="empty-state">
+      <mat-icon>event_note</mat-icon>
+      <h2>Todavía no hay eventos</h2>
+      <p>Creá el primer evento para comenzar a construir el mapa de calor.</p>
+    </div>
+  } @else {
+    <div class="table-wrapper">
+      <table mat-table [dataSource]="rows()" class="admin-table admin-table--wide">
+        <ng-container matColumnDef="fecha">
+          <th mat-header-cell *matHeaderCellDef>Fecha y hora</th>
+          <td mat-cell *matCellDef="let row">
+            {{ row.evento.fechaHora | date: 'dd/MM/yyyy HH:mm' }}
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="tipo">
+          <th mat-header-cell *matHeaderCellDef>Tipo</th>
+          <td mat-cell *matCellDef="let row">{{ row.tipoNombre }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="subtipo">
+          <th mat-header-cell *matHeaderCellDef>Subtipo</th>
+          <td mat-cell *matCellDef="let row">{{ row.subtipoNombre }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="descripcion">
+          <th mat-header-cell *matHeaderCellDef>Descripción</th>
+          <td mat-cell *matCellDef="let row" class="cell-description">
+            @if (row.evento.descripcion) {
+              {{ row.evento.descripcion }}
+            } @else {
+              <span class="text-muted">Sin descripción</span>
+            }
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="direccion">
+          <th mat-header-cell *matHeaderCellDef>Dirección</th>
+          <td mat-cell *matCellDef="let row">{{ row.direccion }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="acciones">
+          <th mat-header-cell *matHeaderCellDef class="actions-header">Acciones</th>
+          <td mat-cell *matCellDef="let row">
+            <div class="cell-actions">
+              <button
+                mat-icon-button
+                type="button"
+                matTooltip="Editar"
+                [attr.aria-label]="'Editar evento: ' + (row.evento.descripcion || 'sin descripción')"
+                (click)="abrirFormulario(row.evento)"
+              >
+                <mat-icon>edit</mat-icon>
+              </button>
+              <button
+                mat-icon-button
+                type="button"
+                matTooltip="Eliminar"
+                [attr.aria-label]="
+                  'Eliminar evento: ' + (row.evento.descripcion || 'sin descripción')
+                "
+                (click)="eliminar(row.evento)"
+              >
+                <mat-icon>delete</mat-icon>
+              </button>
+            </div>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+      </table>
+    </div>
+  }
+</section>

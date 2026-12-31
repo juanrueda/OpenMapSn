@@ -1,202 +1,133 @@
-import { Injectable, signal } from '@angular/core';
-import { Event } from '../models/event';
+import { Injectable, inject, signal } from '@angular/core';
+import { Event, EventoInput } from '../models/event';
+import { TiposService } from './tipos.service';
 
 @Injectable({ providedIn: 'root' })
 export class EventService {
-  private readonly mockEvents = signal<Event[]>([
-    new Event({
-      id: 'evt-001',
-      tipo: 'accidente',
-      subtipo: 'choque',
-      descripcion: 'Colisión entre dos vehículos en una intersección',
-      calle: 'Mitre',
-      altura: 1200,
-      entrecalle1: 'Belgrano',
-      entrecalle2: 'San Martín',
-      fechaHora: new Date('2026-12-28T08:15:00'),
-    }),
-    new Event({
-      id: 'evt-002',
-      tipo: 'accidente',
-      subtipo: 'atropello',
-      descripcion: 'Peatón atropellado al cruzar la calzada',
-      calle: 'Rivadavia',
-      altura: 450,
-      entrecalle1: 'Alsina',
-      entrecalle2: 'Pellegrini',
-      fechaHora: new Date('2026-12-27T19:40:00'),
-    }),
-    new Event({
-      id: 'evt-003',
-      tipo: 'accidente',
-      subtipo: 'moto',
-      descripcion: 'Caída de motociclista por bache en la calzada',
-      calle: 'Savio',
-      altura: 2300,
-      fechaHora: new Date('2026-12-26T12:05:00'),
-    }),
-    new Event({
-      id: 'evt-004',
-      tipo: 'delito',
-      subtipo: 'robo',
-      descripcion: 'Robo a transeúnte con arma blanca',
-      calle: 'San Martín',
-      altura: 850,
-      entrecalle1: 'Maipú',
-      entrecalle2: 'Mitre',
-      fechaHora: new Date('2026-12-29T22:10:00'),
-    }),
-    new Event({
-      id: 'evt-005',
-      tipo: 'delito',
-      subtipo: 'hurto',
-      descripcion: 'Hurto de comercio durante la madrugada',
-      calle: 'Belgrano',
-      altura: 1620,
-      entrecalle1: 'Rivadavia',
-      entrecalle2: 'Urquiza',
-      fechaHora: new Date('2026-12-25T03:30:00'),
-    }),
-    new Event({
-      id: 'evt-006',
-      tipo: 'delito',
-      subtipo: 'vandalismo',
-      descripcion: 'Daños en parada de colectivos y mobiliario urbano',
-      calle: 'Pellegrini',
-      altura: 3100,
-      fechaHora: new Date('2026-12-24T17:20:00'),
-    }),
-    new Event({
-      id: 'evt-007',
-      tipo: 'accidente',
-      subtipo: 'choque',
-      descripcion: 'Colisión por alcance en plena cuadra',
-      calle: 'Mitre',
-      entrecalle1: 'San Martín',
-      entrecalle2: 'Urquiza',
-      fechaHora: new Date('2026-12-23T09:50:00'),
-    }),
-    new Event({
-      id: 'evt-008',
-      tipo: 'delito',
-      subtipo: 'arrebato',
-      descripcion: 'Arrebato de teléfono celular desde una moto',
-      calle: 'Urquiza',
-      altura: 720,
-      entrecalle1: 'Alsina',
-      entrecalle2: 'Belgrano',
-      fechaHora: new Date('2026-12-22T21:15:00'),
-    }),
-    new Event({
-      id: 'evt-009',
-      tipo: 'accidente',
-      subtipo: 'vuelco',
-      descripcion: 'Vuelco de vehículo tras perder el control',
-      calle: 'Urquiza',
-      altura: 1450,
-      entrecalle1: 'Maipú',
-      entrecalle2: 'Mitre',
-      fechaHora: new Date('2026-11-18T07:45:00'),
-    }),
-    new Event({
-      id: 'evt-010',
-      tipo: 'accidente',
-      subtipo: 'choque',
-      descripcion: 'Choque por cruce imprudente en esquina céntrica',
-      calle: 'Mitre',
-      altura: 1200,
-      entrecalle1: 'Belgrano',
-      entrecalle2: 'San Martín',
-      fechaHora: new Date('2026-10-05T18:25:00'),
-    }),
-    new Event({
-      id: 'evt-011',
-      tipo: 'accidente',
-      subtipo: 'atropello',
-      descripcion: 'Atropello en zona de alta circulación peatonal',
-      calle: 'Rivadavia',
-      altura: 450,
-      entrecalle1: 'Alsina',
-      entrecalle2: 'Pellegrini',
-      fechaHora: new Date('2026-09-12T13:10:00'),
-    }),
-    new Event({
-      id: 'evt-012',
-      tipo: 'delito',
-      subtipo: 'robo',
-      descripcion: 'Robo de pertenencias en la vía pública',
-      calle: 'San Martín',
-      altura: 850,
-      entrecalle1: 'Maipú',
-      entrecalle2: 'Mitre',
-      fechaHora: new Date('2026-11-02T20:35:00'),
-    }),
-    new Event({
-      id: 'evt-013',
-      tipo: 'delito',
-      subtipo: 'hurto',
-      descripcion: 'Hurto de bicicleta frente a un comercio',
-      calle: 'Mitre',
-      altura: 1200,
-      entrecalle1: 'Belgrano',
-      entrecalle2: 'San Martín',
-      fechaHora: new Date('2026-08-20T15:50:00'),
-    }),
-    new Event({
-      id: 'evt-014',
-      tipo: 'delito',
-      subtipo: 'robo',
-      descripcion: 'Robo en vivienda durante la noche',
-      calle: 'Belgrano',
-      altura: 1620,
-      entrecalle1: 'Rivadavia',
-      entrecalle2: 'Urquiza',
-      fechaHora: new Date('2026-07-15T02:20:00'),
-    }),
-    new Event({
-      id: 'evt-015',
-      tipo: 'accidente',
-      subtipo: 'moto',
-      descripcion: 'Colisión entre moto y automóvil',
-      calle: 'Savio',
-      altura: 2300,
-      fechaHora: new Date('2026-06-01T11:05:00'),
-    }),
-    new Event({
-      id: 'evt-016',
-      tipo: 'delito',
-      subtipo: 'vandalismo',
-      descripcion: 'Pintadas y daños en espacio público',
-      calle: 'Pellegrini',
-      altura: 3100,
-      fechaHora: new Date('2026-05-10T16:40:00'),
-    }),
-    new Event({
-      id: 'evt-017',
-      tipo: 'accidente',
-      subtipo: 'choque',
-      descripcion: 'Colisión entre vehículos en la cuadra',
-      calle: 'Mitre',
-      entrecalle1: 'San Martín',
-      entrecalle2: 'Urquiza',
-      fechaHora: new Date('2026-04-05T10:30:00'),
-    }),
-    new Event({
-      id: 'evt-018',
-      tipo: 'delito',
-      subtipo: 'arrebato',
-      descripcion: 'Arrebato ocurrido fuera del período por defecto',
-      calle: 'Urquiza',
-      altura: 720,
-      entrecalle1: 'Alsina',
-      entrecalle2: 'Belgrano',
-      fechaHora: new Date('2025-11-15T19:00:00'),
-    }),
-  ]);
+  private readonly tiposService = inject(TiposService);
+  private readonly eventosState = signal<Event[]>([]);
+  private nextEventoId = 1;
 
-  readonly events = this.mockEvents.asReadonly();
+  readonly eventos = this.eventosState.asReadonly();
 
-  getEvents(): Event[] {
-    return this.mockEvents();
+  async crearEvento(input: EventoInput): Promise<Event> {
+    const datos = this.validarEvento(input);
+    const evento = new Event({ id: `evento-${this.nextEventoId++}`, ...datos });
+    this.eventosState.update((eventos) => [...eventos, evento]);
+    return evento;
+  }
+
+  async actualizarEvento(id: string, input: EventoInput): Promise<Event> {
+    if (!this.getEvento(id)) {
+      throw new Error('El evento indicado no existe.');
+    }
+
+    const datos = this.validarEvento(input);
+    const actualizado = new Event({ id, ...datos });
+    this.eventosState.update((eventos) =>
+      eventos.map((evento) => (evento.id === id ? actualizado : evento)),
+    );
+    return actualizado;
+  }
+
+  async eliminarEvento(id: string): Promise<void> {
+    if (!this.getEvento(id)) {
+      throw new Error('El evento indicado no existe.');
+    }
+
+    this.eventosState.update((eventos) => eventos.filter((evento) => evento.id !== id));
+  }
+
+  getEventos(): Event[] {
+    return this.eventosState();
+  }
+
+  getEvento(id: string): Event | undefined {
+    return this.eventosState().find((evento) => evento.id === id);
+  }
+
+  contarEventosPorTipo(tipoId: number): number {
+    return this.eventosState().filter((evento) => evento.tipoId === tipoId).length;
+  }
+
+  contarEventosPorSubtipo(tipoId: number, secuencial: number): number {
+    return this.eventosState().filter(
+      (evento) =>
+        evento.tipoId === tipoId && evento.subtipoSecuencial === secuencial,
+    ).length;
+  }
+
+  private validarEvento(input: EventoInput): EventoInput {
+    if (!this.tiposService.getTipo(input.tipoId)) {
+      throw new Error('El tipo seleccionado no existe.');
+    }
+
+    let subtipoSecuencial: number | undefined;
+    if (input.subtipoSecuencial !== undefined && input.subtipoSecuencial !== null) {
+      if (!this.tiposService.getSubtipo(input.tipoId, input.subtipoSecuencial)) {
+        throw new Error('El subtipo seleccionado no existe para el tipo indicado.');
+      }
+      subtipoSecuencial = input.subtipoSecuencial;
+    }
+
+    const descripcionLimpia = input.descripcion?.trim();
+    if (descripcionLimpia && descripcionLimpia.length > 500) {
+      throw new Error('La descripción no puede superar los 500 caracteres.');
+    }
+    const descripcion = descripcionLimpia || undefined;
+
+    const calle = input.calle.trim();
+    if (!calle) {
+      throw new Error('La calle es obligatoria.');
+    }
+    if (calle.length > 120) {
+      throw new Error('La calle no puede superar los 120 caracteres.');
+    }
+
+    let altura: number | undefined;
+    if (input.altura !== undefined && input.altura !== null) {
+      if (!Number.isInteger(input.altura) || input.altura < 1) {
+        throw new Error('La altura debe ser un número entero mayor a cero.');
+      }
+      altura = input.altura;
+    }
+
+    const entrecalle1Limpia = input.entrecalle1?.trim() || undefined;
+    const entrecalle2Limpia = input.entrecalle2?.trim() || undefined;
+    if (Boolean(entrecalle1Limpia) !== Boolean(entrecalle2Limpia)) {
+      throw new Error('Las dos entrecalles deben completarse juntas.');
+    }
+
+    let entrecalle1: string | undefined;
+    let entrecalle2: string | undefined;
+    if (entrecalle1Limpia && entrecalle2Limpia) {
+      if (entrecalle1Limpia.length > 120 || entrecalle2Limpia.length > 120) {
+        throw new Error('Las entrecalles no pueden superar los 120 caracteres.');
+      }
+      if (entrecalle1Limpia.toLocaleLowerCase('es') === entrecalle2Limpia.toLocaleLowerCase('es')) {
+        throw new Error('Las entrecalles deben ser distintas.');
+      }
+      entrecalle1 = entrecalle1Limpia;
+      entrecalle2 = entrecalle2Limpia;
+    }
+
+    if (altura === undefined && !(entrecalle1 && entrecalle2)) {
+      throw new Error('Indicá una altura o ambas entrecalles.');
+    }
+
+    if (!(input.fechaHora instanceof Date) || Number.isNaN(input.fechaHora.getTime())) {
+      throw new Error('La fecha y hora son obligatorias.');
+    }
+
+    return {
+      tipoId: input.tipoId,
+      subtipoSecuencial,
+      descripcion,
+      calle,
+      altura,
+      entrecalle1,
+      entrecalle2,
+      fechaHora: new Date(input.fechaHora.getTime()),
+    };
   }
 }
